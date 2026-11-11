@@ -18,7 +18,6 @@
  included in any redistribution.
  **************************************************************************/
 
-#include <SPI.h>
 #include <Wire.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
@@ -57,6 +56,21 @@ static const unsigned char PROGMEM logo_bmp[] =
   0b01110000, 0b01110000,
   0b00000000, 0b00110000 };
 
+void testdrawline();
+void testdrawrect();
+void testfillrect();
+void testdrawcircle();
+void testfillcircle();
+void testdrawroundrect();
+void testfillroundrect();
+void testdrawtriangle();
+void testfilltriangle();
+void testdrawchar();
+void testdrawstyles();
+void testscrolltext();
+void testdrawbitmap();
+void testanimate(const uint8_t *bitmap, uint8_t w, uint8_t h);
+  
 void setup() {
   Serial.begin(9600);
 

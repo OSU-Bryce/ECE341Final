@@ -1,11 +1,8 @@
+This project uses the platform IO system for functionality. 
 
-This directory is intended for PlatformIO Test Runner and project tests.
+Before uploading ensure that the CP210x USB to UART Bridge VCP driver is 
+installed. Without this writting to the NodeMCU ESP32S devkit is not possible. You may find the download here: https://www.silabs.com/software-and-tools/usb-to-uart-bridge-vcp-drivers?tab=downloads. Download, unzip and run the .inf to get the drivers set up.
 
-Unit Testing is a software testing method by which individual units of
-source code, sets of one or more MCU program modules together with associated
-control data, usage procedures, and operating procedures, are tested to
-determine whether they are fit for use. Unit testing finds problems early
-in the development cycle.
+If COMM6 is not the correct port, hit ctrl+shift+p and enter: "platformIO: Open PLatformIO CoreCLI". Then run "pio device list" to find the correct port.
+Enter this port in the platformio.ini upload port
 
-More information about PlatformIO Unit Testing:
-- https://docs.platformio.org/en/latest/advanced/unit-testing/index.html
