@@ -1,8 +1,10 @@
-This project uses the platform IO system for functionality. 
+To run a testfile with platformIO:
+    Open the platofrmio coreCLI. In the terminal run "pio test -e upesy_wroom -f [test folder]". 
+    IE for the oled test: pio test -e upesy_wroom -f test_oled 
+    General syntax(pio test -e system_env -f test_folder)
 
-Before uploading ensure that the CP210x USB to UART Bridge VCP driver is 
-installed. Without this writting to the NodeMCU ESP32S devkit is not possible. You may find the download here: https://www.silabs.com/software-and-tools/usb-to-uart-bridge-vcp-drivers?tab=downloads. Download, unzip and run the .inf to get the drivers set up.
-
-If COMM6 is not the correct port, hit ctrl+shift+p and enter: "platformIO: Open PLatformIO CoreCLI". Then run "pio device list" to find the correct port.
-Enter this port in the platformio.ini upload port
-
+If there is problmens uploading, such as the system being unable to find the device ensure the correct drivers are installed:
+    Before uploading ensure that the CP210x USB to UART Bridge VCP drivTer is installed. Without this writting to the 
+    NodeMCU ESP32S devkit is not possible. 
+    You may find the download here: https://www.silabs.com/software-and-tools/usb-to-uart-bridge-vcp-drivers?tab=downloads. 
+    Download, unzip and run the .inf to get the drivers set up.
