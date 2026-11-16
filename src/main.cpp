@@ -11,13 +11,14 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
 #include <Adafruit_VL53L0X.h>
+#include <arduino.h>
 
 // Declaration for an SSD1306 display connected to I2C (SDA, SCL pins)
 // The pins for I2C are defined by the Wire-library. 
 #define SCREEN_WIDTH    128  // OLED display width, in pixels
 #define SCREEN_HEIGHT   64   // OLED display height, in pixels
 #define OLED_RESET      -1   // Reset pin # (or -1 if sharing Arduino reset pin)
-#define SCREEN_ADDRESS  0x3D // See datasheet for Address; 0x3D for 128x64, 0x3C for 128x32
+#define SCREEN_ADDRESS  0x3C // See datasheet for Address; 0x3D for 128x64, 0x3C for 128x32
 
 // Define display object
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
@@ -43,19 +44,38 @@ void setup() {
 
   // Clear the buffer
   display.clearDisplay();
+
+  // Setup text display
+  display.setTextSize(1);                     // Normal 1:1 pixel scale
+  display.setTextColor(SSD1306_WHITE);        // Draw white text
+  display.setTextSize(2);                     // Draw 2X-scale text
 }
 
 void loop() {
   // Put main code here, to run repeatedly:
 
   /* General form
-  *  Set display parameters
   *  Clear the display buffer
   *  Get data from LiDAR sensor
   *  Set display buffer
   *  Display buffer on the screen
   *  wait for a short period of time (maybe 500ms)
   */
+
+  display.clearDisplay();                     // Clear display buffer
+  display.setCursor(0,0);                     // Start at top-left corner
+
+  double dist = 5.0; // Placeholder for distance reading from LiDAR sensor
+
+  char buffer[sizeof(dist+1)];                    // Setup buffer
+  snprintf(buffer, sizeof(buffer), "%.2f", dist); // Convert distance to string with 2 decimal places
+  strcat(buffer, " cm");                          // Append " cm" to the distance string
+  
+  display.println(F("Distance: "));               // Set text to display
+  display.print(buffer);                          // Display the distance value
+  display.display();                              // Display the text on the screen
+
+  delay(500);                                      // Wait for 500 milliseconds before next reading
 }
 
 /* Example function to demonstrate various text styles on the OLED display

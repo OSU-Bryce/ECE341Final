@@ -1,6 +1,6 @@
 To run a testfile with platformIO:
-    Open the platofrmio coreCLI. In the terminal run "pio test -e upesy_wroom -f [test folder]". 
-    IE for the oled test: pio test -e upesy_wroom -f test_oled 
+    Open the platofrmio coreCLI. In the terminal run "pio test -e nodemcu-32s -f [test folder]". 
+    IE for the oled test: pio test -e nodemcu-32s -f test_oled 
     General syntax(pio test -e system_env -f test_folder)
 
 If there is problmens uploading, such as the system being unable to find the device ensure the correct drivers are installed:
