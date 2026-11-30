@@ -18,12 +18,17 @@
 #define SCREEN_WIDTH    128  // OLED display width, in pixels
 #define SCREEN_HEIGHT   64   // OLED display height, in pixels
 #define OLED_RESET      -1   // Reset pin # (or -1 if sharing Arduino reset pin)
-#define SCREEN_ADDRESS  0x3C // See datasheet for Address; 0x3D for 128x64, 0x3C for 128x32
+#define SCREEN_ADDRESS  0x3C // See datasheet for Address; often 0x3C but may be 0x3D
+
+// Create an instance of the VL53L0X sensor
+Adafruit_VL53L0X lox = Adafruit_VL53L0X();
 
 // Define display object
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 
 void setup() {
+  Serial.println(F("Beginning setup... \n \n"));
+
   // Set serial baud rate for debugging
   Serial.begin(9600);
 
@@ -34,6 +39,12 @@ void setup() {
   if(!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
     Serial.println(F("SSD1306 allocation failed"));
     for(;;); // Don't proceed, loop forever
+  }
+
+  // Initialize the VL53L0X sensor in high accuracy mode
+  if (!lox.begin(VL53L0X_I2C_ADDR, true, &Wire, (Adafruit_VL53L0X::VL53L0X_Sense_config_t)Adafruit_VL53L0X::VL53L0X_SENSE_HIGH_ACCURACY)) {
+    Serial.println(F("Failed to boot VL53L0X"));
+    while(1);
   }
 
   // Show initial display buffer contents on the screen --
@@ -52,20 +63,22 @@ void setup() {
 }
 
 void loop() {
-  // Put main code here, to run repeatedly:
-
-  /* General form
-  *  Clear the display buffer
-  *  Get data from LiDAR sensor
-  *  Set display buffer
-  *  Display buffer on the screen
-  *  wait for a short period of time (maybe 500ms)
-  */
-
   display.clearDisplay();                     // Clear display buffer
   display.setCursor(0,0);                     // Start at top-left corner
 
   double dist = 5.0; // Placeholder for distance reading from LiDAR sensor
+
+  VL53L0X_RangingMeasurementData_t measure;
+    
+  Serial.print("Reading a measurement... ");
+  lox.rangingTest(&measure, false); // pass in 'true' to get debug data printout!
+
+  if (measure.RangeStatus != 4) {  // phase failures have incorrect data
+    Serial.print("Distance (mm): "); Serial.println(measure.RangeMilliMeter - 10); //offset distance by 10mm, TODO: more in depth calibration at longer distances
+    dist = (double)(measure.RangeMilliMeter - 10) / 10; // Convert mm to cm
+  } else {
+    Serial.println(" out of range ");
+  }
 
   char buffer[sizeof(dist+1)];                    // Setup buffer
   snprintf(buffer, sizeof(buffer), "%.2f", dist); // Convert distance to string with 2 decimal places
@@ -77,24 +90,3 @@ void loop() {
 
   delay(500);                                      // Wait for 500 milliseconds before next reading
 }
-
-/* Example function to demonstrate various text styles on the OLED display
-void testdrawstyles(void) {
-  display.clearDisplay();
-
-  display.setTextSize(1);             // Normal 1:1 pixel scale
-  display.setTextColor(SSD1306_WHITE);        // Draw white text
-  display.setCursor(0,0);             // Start at top-left corner
-  display.println(F("Hello, world!"));
-
-  display.setTextColor(SSD1306_BLACK, SSD1306_WHITE); // Draw 'inverse' text
-  display.println(3.141592);
-
-  display.setTextSize(2);             // Draw 2X-scale text
-  display.setTextColor(SSD1306_WHITE);
-  display.print(F("0x")); display.println(0xDEADBEEF, HEX);
-
-  display.display();
-  delay(2000);
-}
-*/
