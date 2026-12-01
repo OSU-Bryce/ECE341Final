@@ -26,17 +26,26 @@ void setup() {
 }
 
 
+#define SENSOR_OFFSET_MM 10  // empirical offset, calibrate against a known distance
+
 void loop() {
   VL53L0X_RangingMeasurementData_t measure;
-    
-  Serial.print("Reading a measurement... ");
-  lox.rangingTest(&measure, false); // pass in 'true' to get debug data printout!
 
-  if (measure.RangeStatus != 4) {  // phase failures have incorrect data
-    Serial.print("Distance (mm): "); Serial.println(measure.RangeMilliMeter - 10); //offset distance by 10mm, TODO: more in depth calibration at longer distances
+  lox.rangingTest(&measure, false);  // pass in 'true' to get debug data printout!
+
+  if (measure.RangeStatus == 0) {    // 0 = valid measurement
+    double distance = measure.RangeMilliMeter - SENSOR_OFFSET_MM;
+    if (distance < 0) 
+      distance = 0;
+    Serial.print("Distance (mm): ");
+    Serial.println(distance);
+  } else if (measure.RangeStatus == 4) {  // 4 = phase out of limits, i.e. out of range
+    Serial.println("Out of range");
   } else {
-    Serial.println(" out of range ");
+    Serial.print("Measurement failed, status ");
+    Serial.println(measure.RangeStatus);
   }
-    
+
   delay(100);
 }
+
