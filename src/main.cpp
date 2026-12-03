@@ -20,7 +20,7 @@
 #define OLED_RESET      -1   // Reset pin # (or -1 if sharing Arduino reset pin)
 #define SCREEN_ADDRESS  0x3C // See datasheet for Address; often 0x3C but may be 0x3D
 
-#define SENSOR_OFFSET_MM 10  //
+#define SENSOR_OFFSET_MM -15  //
 
 #define debug true           // Set to true to enable debug output
 
@@ -83,7 +83,7 @@ void loop() {
   lox.rangingTest(&measure, debug); // pass in 'true' to get debug data printout!
 
   if (measure.RangeStatus == 0) {    // 0 = valid measurement
-    dist = measure.RangeMilliMeter - SENSOR_OFFSET_MM;
+    dist = measure.RangeMilliMeter + SENSOR_OFFSET_MM;
     if (dist < 0) 
       dist = 0;
 
@@ -105,7 +105,7 @@ void loop() {
 
   char buffer[20];                                // Setup buffer
   snprintf(buffer, sizeof(buffer), "%.2f", dist); // Convert distance to string with 2 decimal places
-  strcat(buffer, " mm");                          // Append " cm" to the distance string
+  strcat(buffer, " mm");                          // Append " mm" to the distance string
   
   display.println(F("Distance: "));               // Set text to display
   display.print(buffer);                          // Display the distance value
